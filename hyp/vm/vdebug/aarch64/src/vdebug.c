@@ -26,9 +26,14 @@ vdebug_handle_boot_cpu_cold_init(void)
 {
 	ID_AA64DFR0_EL1_t aa64dfr = register_ID_AA64DFR0_EL1_read();
 
-	// Debug version must be between ARMv8.0 (6) and ARMv8.4 (9)
+	// Debug version must be at least ARMv8.0 (6), and no newer than the
+	// newest revision this module has been checked against, ARMv8.8 (10).
+	// Every register used here - MDSCR_EL1, MDCR_EL2.TDA/TDOSA,
+	// DBGCLAIMCLR_EL1 and the breakpoint and watchpoint banks - exists in
+	// all of those revisions, and the bank sizes this module actually
+	// depends on are asserted separately below.
 	assert(ID_AA64DFR0_EL1_get_DebugVer(&aa64dfr) >= 6U);
-	assert(ID_AA64DFR0_EL1_get_DebugVer(&aa64dfr) <= 9U);
+	assert(ID_AA64DFR0_EL1_get_DebugVer(&aa64dfr) <= 10U);
 
 	// Supported breakpoint and watchpoint counts must be correct
 	assert((ID_AA64DFR0_EL1_get_BRPs(&aa64dfr) + 1U) == CPU_DEBUG_BP_COUNT);
