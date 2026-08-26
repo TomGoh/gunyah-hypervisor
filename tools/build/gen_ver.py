@@ -66,7 +66,7 @@ def main():
     else:
         ret = subprocess.run(['git', 'show', '-s', '--pretty=%cd',
                               '--date=iso-local', options.commit],
-                             cwd=cwd, env={'TZ': 'UTC'},
+                             cwd=cwd, env=dict(os.environ, TZ='UTC'),
                              stdout=subprocess.PIPE)
         if ret.returncode:
             raise Exception('git rev-parse failed\n', ret.stderr)
