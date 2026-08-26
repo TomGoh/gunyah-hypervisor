@@ -18,6 +18,10 @@
 #include "event_handlers.h"
 #include "uart.h"
 
+// PL011 UARTCR bits.
+#define UART_CR_UARTEN ((uint32_t)1U << 0U)
+#define UART_CR_TXE    ((uint32_t)1U << 8U)
+
 static soc_qemu_uart_t *uart;
 static spinlock_t	uart_lock;
 
@@ -116,4 +120,10 @@ soc_qemu_uart_init(void)
 	}
 
 	pgtable_hyp_commit();
+
+	// QEMU resets the PL011 with UARTEN clear, and nothing enables it
+	// before the hypervisor writes its first log message. Recent QEMU
+	// discards writes to a disabled UART rather than ignoring the
+	// enable bits, so the console stays silent - including for panics.
+	atomic_store_relaxed(&uart->cr, UART_CR_UARTEN | UART_CR_TXE);
 }

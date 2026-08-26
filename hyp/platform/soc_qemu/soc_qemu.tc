@@ -28,4 +28,5 @@ define CLIENT_ID_HYP constant uint32 = 0;
 define soc_qemu_uart structure(aligned(PGTABLE_HYP_PAGE_SIZE)) {
 	dr @0x0		uint32(atomic);
 	tfr @0x18	uint32(atomic);
+	cr @0x30	uint32(atomic);
 };
